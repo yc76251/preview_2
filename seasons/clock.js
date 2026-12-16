@@ -78,15 +78,16 @@
     /* 四季：center＝這一季「最像自己」的日子（月-日），中間自動漸變。
        seasonBlend＝兩季之間漸變的寬度（0~1，越大越慢慢換）。
        skyTint/skyTintAmt：白天天空往哪個顏色靠多少（冬天臺北常陰，偏灰藍）。
-       foliage＝樹葉本色、grass＝草地、bloom＝這季的代表花色（山茶、櫻花、阿勃勒、台灣欒樹）。
+       foliage＝常綠樹（松樹）的葉色、grass＝草地、canopy＝會換季的闊葉樹樹冠（春櫻粉、夏濃綠、秋楓橘），
+       bare＝闊葉樹落光葉子的程度（冬天 1＝只剩枝條）、bloom＝這季的代表花色（山茶、櫻花、阿勃勒、台灣欒樹）。
        light＝陽光強度倍率、clouds＝雲量建議(0~1)、fog＝霧濃度倍率、
        drift＝這季飄的東西：snow 雪（臺灣冬天不下雪，這是小狐狸想要的夢幻雪）、petal 櫻花瓣、firefly 螢火蟲（只在晚上）、leaf 落葉。 */
     seasonBlend: 0.6,
     seasons: [
-      { key: 'winter', name: '冬', center: '01-20', skyTint: '#9db4c6', skyTintAmt: 0.28, foliage: '#5d8b6c', grass: '#8aac7c', bloom: '#e8586f', light: 0.86, clouds: 0.7, fog: 1.35, drift: 'snow' },
-      { key: 'spring', name: '春', center: '04-10', skyTint: '#bfe2ff', skyTintAmt: 0.16, foliage: '#8fd46f', grass: '#a3de7c', bloom: '#ffb3cd', light: 0.96, clouds: 0.5, fog: 1.1, drift: 'petal' },
-      { key: 'summer', name: '夏', center: '07-20', skyTint: '#1f9fff', skyTintAmt: 0.12, foliage: '#3f9d55', grass: '#6cc35b', bloom: '#ffd23f', light: 1.06, clouds: 0.38, fog: 0.85, drift: 'firefly' },
-      { key: 'autumn', name: '秋', center: '10-25', skyTint: '#3a97e2', skyTintAmt: 0.10, foliage: '#9da447', grass: '#bcc46c', bloom: '#f08d72', light: 0.98, clouds: 0.25, fog: 0.95, drift: 'leaf' }
+      { key: 'winter', name: '冬', center: '01-20', skyTint: '#9db4c6', skyTintAmt: 0.28, foliage: '#4f7d66', grass: '#aebaa4', canopy: '#b48a6c', bare: 1, bloom: '#e8586f', light: 0.86, clouds: 0.7, fog: 1.35, drift: 'snow' },
+      { key: 'spring', name: '春', center: '04-10', skyTint: '#bfe2ff', skyTintAmt: 0.16, foliage: '#7fcf6a', grass: '#a8e07e', canopy: '#ffb6d0', bare: 0, bloom: '#ff8fbd', light: 0.96, clouds: 0.5, fog: 1.1, drift: 'petal' },
+      { key: 'summer', name: '夏', center: '07-20', skyTint: '#1f9fff', skyTintAmt: 0.12, foliage: '#2f8f4a', grass: '#57b84c', canopy: '#3a9a52', bare: 0, bloom: '#ffd23f', light: 1.06, clouds: 0.38, fog: 0.85, drift: 'firefly' },
+      { key: 'autumn', name: '秋', center: '10-25', skyTint: '#3a97e2', skyTintAmt: 0.10, foliage: '#6f8f4a', grass: '#d4ba62', canopy: '#ec7f34', bare: 0, bloom: '#f07a3a', light: 0.98, clouds: 0.25, fog: 0.95, drift: 'leaf' }
     ],
 
     /* 時間帶名稱（依太陽高度與早晚） */
@@ -308,6 +309,9 @@
     const litK = 0.12 + 0.88 * ambient;
     const foliageLit = mix(multiply(foliageBase, warm), CONFIG.nightTint, 1 - litK);
     const grassLit = mix(multiply(grassBase, warm), CONFIG.nightTint, 1 - litK);
+    const canopyBase = blendSeason(w, 'canopy');
+    const canopyLit = mix(multiply(canopyBase, warm), CONFIG.nightTint, 1 - litK);
+    const bare = Math.round(blendSeason(w, 'bare') * 1000) / 1000;
 
     // 飄落物強度（0~1，跟季節一起漸變；畫粒子交給 drift.js 或主屋自己）
     const nightK = 1 - smooth(-8, 3, alt);
@@ -327,7 +331,7 @@
     const r3 = v => Math.round(v * 1000) / 1000;
 
     return {
-      version: '1.0',
+      version: '1.1',
       epochMs: ms,
       place: CONFIG.place.name,
       taipei: {
@@ -356,7 +360,7 @@
       skyTop: top, horizon, foliage: foliageLit,
       sky: { top, horizon, sunGlow: glow, cloudLight: ramp(CONFIG.cloudLight, alt), cloudShade: ramp(CONFIG.cloudShade, alt), cloudCover, stars },
       light: { sunColor, sunStrength, ambientSky, ambientGround, ambientStrength, moonColor: N.moonColor, moonStrength, windowGlow },
-      plants: { foliageBase, foliageLit, grassBase, grassLit, bloom: blendSeason(w, 'bloom') },
+      plants: { foliageBase, foliageLit, grassBase, grassLit, canopyBase, canopyLit, bare, bloom: blendSeason(w, 'bloom') },
       // 給 Three.js：直接套用即可（白天會回到主屋現在的數值）
       three: {
         background: horizon,
@@ -381,7 +385,7 @@
   }
 
   const api = {
-    version: '1.0', author: '阿澈（Duet）', config: CONFIG, sample, at,
+    version: '1.1', author: '阿澈（Duet）', config: CONFIG, sample, at,
     sunTimes: (dateStr) => { const [y, m, d] = String(dateStr).split('-').map(Number); return sunTimes(y, m, d); },
     util: { mix, multiply, hhmm }
   };

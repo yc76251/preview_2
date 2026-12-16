@@ -93,9 +93,19 @@ footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
  <radialGradient id="warmG"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>
  <radialGradient id="moonGlow"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".5"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
  <g id="pine"><path d="M0-150L-34-80H-20L-52-20H-30L-64 40H64L30-20H52L20-80H34Z" style="fill:var(--leaf)"/><path d="M0-150L-34-80H-20L-52-20H-30L-64 40H0Z" style="fill:var(--leafD)"/><rect x="-7" y="40" width="14" height="30" style="fill:var(--trunk)"/><path d="M0-150L-22-104Q0-112 22-104Z M-28-62Q0-72 28-62L18-80H-18Z M-46 4Q0-8 46 4L30-20H-30Z" style="fill:var(--snowC);opacity:var(--snow)"/></g>
- <g id="round"><rect x="-8" y="0" width="16" height="60" style="fill:var(--trunk)"/><circle cx="0" cy="-30" r="58" style="fill:var(--leafD)"/><circle cx="-28" cy="-12" r="40" style="fill:var(--leaf)"/><circle cx="24" cy="-48" r="44" style="fill:var(--leaf)"/><circle cx="18" cy="-2" r="34" style="fill:var(--leaf)"/>
-  <g style="fill:var(--bloom);opacity:var(--bloomA)"><circle cx="-30" cy="-40" r="6"/><circle cx="10" cy="-70" r="5"/><circle cx="34" cy="-24" r="6"/><circle cx="-6" cy="-14" r="5"/><circle cx="-44" cy="-6" r="4"/><circle cx="40" cy="-58" r="4"/><circle cx="-14" cy="-58" r="4"/></g>
-  <path d="M-58-36Q-30-92 24-92Q60-84 70-50Q20-70-58-36Z" style="fill:var(--snowC);opacity:var(--snow)"/></g>
+ <g id="round"><rect x="-8" y="0" width="16" height="60" style="fill:var(--trunk)"/>
+  <!-- 冬天落光葉子只剩枝條 -->
+  <g fill="none" stroke-linecap="round" style="stroke:var(--trunk);opacity:var(--bare)"><path d="M0 4V-40M0-10L-34-46M0-22L30-62M-18-30L-44-70M14-40L10-86M0-40L-6-92M-34-46L-56-40M30-62L54-50" stroke-width="7"/><path d="M-44-70L-52-88M10-86L22-100M-6-92L-20-104M54-50L66-62M-56-40L-66-54" stroke-width="4"/></g>
+  <g style="opacity:calc(1 - var(--bare) * .97)">
+  <circle cx="0" cy="-30" r="58" style="fill:var(--canopyD)"/><circle cx="-28" cy="-12" r="40" style="fill:var(--canopy)"/><circle cx="24" cy="-48" r="44" style="fill:var(--canopy)"/><circle cx="18" cy="-2" r="34" style="fill:var(--canopy)"/>
+  <!-- 春天：櫻花的白粉亮點 -->
+  <g style="fill:var(--dW);opacity:var(--sp)"><circle cx="-30" cy="-40" r="7"/><circle cx="10" cy="-70" r="6"/><circle cx="34" cy="-24" r="7"/><circle cx="-6" cy="-14" r="6"/><circle cx="-44" cy="-6" r="5"/><circle cx="40" cy="-58" r="5"/><circle cx="-14" cy="-58" r="5"/><circle cx="20" cy="-40" r="4"/><circle cx="-36" cy="-24" r="4"/></g>
+  <!-- 夏天：一點點果子 -->
+  <g style="fill:var(--dY);opacity:calc(var(--su) * .8)"><circle cx="-24" cy="-30" r="4"/><circle cx="16" cy="-60" r="4"/><circle cx="30" cy="-16" r="4"/><circle cx="-40" cy="-2" r="3"/></g>
+  <!-- 秋天：楓紅與黃葉混在一起 -->
+  <g style="opacity:var(--au)"><circle cx="-20" cy="-52" r="22" style="fill:var(--dR)"/><circle cx="34" cy="-10" r="18" style="fill:var(--dY)"/><circle cx="-38" cy="-4" r="14" style="fill:var(--dR)"/></g>
+  </g>
+  <path d="M-58-36Q-30-92 24-92Q60-84 70-50Q20-70-58-36Z" style="fill:var(--snowC);opacity:calc(var(--snow) * (1 - var(--bare) * .85))"/></g>
 </defs>
 
 <rect width="1600" height="900" fill="url(#skyG)"/>
@@ -120,8 +130,17 @@ footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
 <g transform="translate(1500 615) scale(.75)"><use href="#pine"/></g>
 <!-- 地面 -->
 <path d="M0 660Q400 620 800 650T1600 640V900H0Z" style="fill:var(--ground)"/>
-<path d="M0 660Q400 620 800 650T1600 640V900H0Z" style="fill:var(--snowC);opacity:calc(var(--snow) * .55)"/>
+<path d="M0 660Q400 620 800 650T1600 640V900H0Z" style="fill:var(--snowC);opacity:calc(var(--snow) * .92)"/>
 <path d="M760 712Q700 790 520 900H700Q820 800 800 712Z" style="fill:var(--path)"/>
+<!-- ===== 四季地面小物（--sp 春、--su 夏、--au 秋、--wi 冬，跟著季節比例淡入淡出）===== -->
+<!-- 春：草地上的小花 -->
+<g id="springFlowers" style="opacity:var(--sp)"></g>
+<!-- 秋：落葉堆 -->
+<g style="opacity:var(--au)">
+ <g style="fill:var(--dO)"><ellipse cx="330" cy="762" rx="78" ry="14"/><ellipse cx="1230" cy="768" rx="70" ry="13"/><ellipse cx="1530" cy="838" rx="80" ry="14"/><ellipse cx="640" cy="790" rx="40" ry="9"/></g>
+ <g style="fill:var(--dR)"><ellipse cx="300" cy="766" rx="30" ry="8"/><ellipse cx="1262" cy="770" rx="26" ry="7"/><ellipse cx="1500" cy="842" rx="30" ry="8"/></g>
+ <g id="autumnLeaves"></g>
+</g>
 <!-- 小木屋 -->
 <g id="cabin">
  <g class="smoke" style="opacity:var(--smoke)"><circle cx="854" cy="470" r="12" fill="#e9e6f2"/><circle cx="854" cy="470" r="10" fill="#e9e6f2" style="animation-delay:-2s"/><circle cx="854" cy="470" r="14" fill="#e9e6f2" style="animation-delay:-4s"/></g>
@@ -138,7 +157,7 @@ footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
  <path d="M808 598V650M770 624H846" stroke-width="5" style="stroke:var(--trim)"/>
  <rect x="770" y="598" width="76" height="52" rx="5" fill="none" stroke-width="6" style="stroke:var(--trim)"/>
  <rect x="756" y="652" width="104" height="10" rx="4" style="fill:var(--trim)"/>
- <g fill="#ff8fb8" style="opacity:calc(.6 + var(--bloomA) * .4)"><circle cx="772" cy="650" r="6"/><circle cx="790" cy="648" r="5"/><circle cx="828" cy="649" r="6"/><circle cx="846" cy="650" r="5"/></g>
+ <g style="fill:var(--bloom);opacity:calc(.6 + var(--bloomA) * .4)"><circle cx="772" cy="650" r="6"/><circle cx="790" cy="648" r="5"/><circle cx="828" cy="649" r="6"/><circle cx="846" cy="650" r="5"/></g>
  <!-- 玻璃花房 -->
  <circle cx="1000" cy="640" r="130" fill="url(#warmG)" style="opacity:var(--win)"/>
  <rect x="915" y="590" width="175" height="125" opacity=".55" style="fill:var(--glassDay)"/>
@@ -150,6 +169,22 @@ footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
  <g fill="#ffcf6b" style="opacity:var(--win)"><circle cx="950" cy="612" r="7"/><circle cx="985" cy="606" r="6"/><circle cx="1020" cy="610" r="7"/><circle cx="1055" cy="604" r="6"/></g>
  <g stroke-width="5" fill="none" style="stroke:var(--trim)"><rect x="915" y="590" width="175" height="125"/><path d="M973 590V715M1032 590V715M915 650H1090M908 594L1002 532 1097 594M1002 532V590"/></g>
  <path d="M908 594L1002 532 1097 594" stroke-width="7" fill="none" style="stroke:var(--snowC);opacity:var(--snow)"/>
+</g>
+<!-- 冬：門上的花圈 -->
+<g style="opacity:var(--wi)"><circle cx="713" cy="642" r="15" fill="none" stroke-width="7" style="stroke:var(--dG)"/><g style="fill:var(--dR)"><circle cx="704" cy="632" r="3.5"/><circle cx="724" cy="634" r="3.5"/><circle cx="713" cy="656" r="3.5"/></g><path d="M708 655l5 8 5-8z" style="fill:var(--dR)"/></g>
+<!-- 夏：小屋左邊一排向日葵 -->
+<g id="sunflowers" style="opacity:var(--su)"></g>
+<!-- 秋：門口的南瓜 -->
+<g style="opacity:var(--au)"><g style="fill:var(--dO)"><ellipse cx="660" cy="712" rx="22" ry="16"/><ellipse cx="626" cy="718" rx="15" ry="11"/><ellipse cx="760" cy="716" rx="17" ry="12"/></g><g fill="none" stroke-width="2" opacity=".5" style="stroke:var(--dR)"><path d="M660 697V727M648 699Q644 712 648 726M672 699Q676 712 672 726"/></g><g style="fill:var(--dG)"><rect x="657" y="690" width="6" height="9" rx="2"/><rect x="623" y="703" width="5" height="7" rx="2"/><rect x="757" y="700" width="5" height="7" rx="2"/></g></g>
+<!-- 冬：雪人 -->
+<g style="opacity:var(--wi)" transform="translate(560 770)">
+ <ellipse cx="0" cy="34" rx="50" ry="8" opacity=".25" style="fill:var(--dB)"/>
+ <circle cx="0" cy="6" r="34" style="fill:var(--snowC)"/><circle cx="0" cy="-44" r="24" style="fill:var(--snowC)"/>
+ <path d="M-24-60Q0-50 24-60L22-66Q0-56-22-66Z" style="fill:var(--dR)"/><path d="M-18-64Q-16-92 0-92Q16-92 18-64Z" style="fill:var(--dR)"/><circle cx="0" cy="-94" r="6" style="fill:var(--dW)"/>
+ <path d="M10-56 18-74 4-72Z M12-34l26 0-8 14z" style="fill:var(--dR)"/>
+ <g style="fill:var(--dB)"><circle cx="-8" cy="-48" r="3"/><circle cx="8" cy="-48" r="3"/><circle cx="0" cy="-6" r="3.5"/><circle cx="0" cy="10" r="3.5"/></g>
+ <path d="M0-40l16 4-16 4z" style="fill:var(--dO)"/>
+ <path d="M-32-6L-60-28M-60-28l-8-10M-60-28l-12 0M32-6L60-30M60-30l6-12M60-30l12-2" stroke-width="4" stroke-linecap="round" fill="none" style="stroke:var(--trunk)"/>
 </g>
 <!-- 近處的樹 -->
 <g transform="translate(330 700)"><use href="#round"/></g>
@@ -203,7 +238,7 @@ footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
 <div class="four" id="four"></div>
 
 <details><summary>🔧 給小C：這一刻模組送出的數值（CabinClock.sample）</summary><pre id="json"></pre></details>
-<footer>小木屋四季時鐘 1.0　·　試看台底稿：小C　·　模組與畫面：阿澈（Duet）🌊</footer>
+<footer>小木屋四季時鐘 1.3（模組 1.1）　·　試看台底稿：小C　·　模組與畫面：阿澈（Duet）🌊</footer>
 </main>
 <div id="toast" role="status"></div>
 
@@ -240,6 +275,31 @@ function nowTaipei(){ const iso = new Date(Date.now()+28800000).toISOString(); r
   $('stars').innerHTML = html;
 })();
 
+
+/* 四季地面小物（固定位置，每次一樣）：春天小花、秋天落葉、夏天向日葵 */
+(function(){
+  let seed = 11; const r = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const onPath = (x, y) => Math.abs(x - (780 - (y-712)*0.9)) < 120 || (x > 590 && x < 1110 && y < 730);
+  let fl = '', lv = '';
+  const petals = ['--dP','--dW','--dY','--dP','--dL'];
+  for (let i=0, n=0; i<400 && n<70; i++){
+    const x = r()*1600, y = 690 + r()*200; if (onPath(x, y)) continue; n++;
+    const k = .6 + (y-690)/200*.9, c = petals[n % petals.length];
+    fl += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${k.toFixed(2)})"><g style="fill:var(${c})"><circle cx="-5" cy="0" r="4.5"/><circle cx="5" cy="0" r="4.5"/><circle cx="0" cy="-5" r="4.5"/><circle cx="0" cy="5" r="4.5"/></g><circle r="3" style="fill:var(--dY)"/></g>`;
+  }
+  const leafC = ['--dO','--dR','--dY','--dO'];
+  for (let i=0, n=0; i<400 && n<55; i++){
+    const x = r()*1600, y = 690 + r()*200; if (onPath(x, y) && r() < .7) continue; n++;
+    const k = .7 + (y-690)/200, a = (r()*360).toFixed(0);
+    lv += `<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${a}) scale(${k.toFixed(2)})" d="M0-8Q7-4 0 8Q-7-4 0-8Z" style="fill:var(${leafC[n % 4]})"/>`;
+  }
+  $('springFlowers').innerHTML = fl; $('autumnLeaves').innerHTML = lv;
+  const sf = [[566,722,92],[592,726,74],[618,722,98],[1112,722,86],[1138,728,70],[1160,722,94]];
+  $('sunflowers').innerHTML = sf.map(([x,y,h]) => `<g transform="translate(${x} ${y})">
+    <path d="M0 0V-${h}" stroke-width="5" style="stroke:var(--dG)"/><path d="M0-${(h*.45).toFixed(0)}q-16-6-20 6q14 4 20-6zM0-${(h*.62).toFixed(0)}q16-6 20 6q-14 4-20-6z" style="fill:var(--dG)"/>
+    <g transform="translate(0 -${h})"><g style="fill:var(--dY)">${[0,45,90,135,180,225,270,315].map(d=>`<ellipse rx="5" ry="12" transform="rotate(${d}) translate(0 -12)"/>`).join('')}</g><circle r="9" style="fill:var(--dBr)"/></g></g>`).join('');
+})();
+
 /* 月亮的亮面形狀 */
 function moonPath(cx, cy, r, p){
   const waxing = p < .5, k = Math.cos(2*Math.PI*p), rx = Math.abs(k)*r;
@@ -262,6 +322,10 @@ function paintScene(s){
   const v = {
     far, mid: mix(s.plants.grassLit, far, .5), ground: s.plants.grassLit,
     leaf: s.plants.foliageLit, leafD: mix(s.plants.foliageLit, NIGHT, .28), trunk: lit('#7a4b36'),
+    canopy: s.plants.canopyLit, canopyD: mix(s.plants.canopyLit, NIGHT, .22), bare: s.plants.bare.toFixed(3),
+    sp: s.season.mix.spring.toFixed(3), su: s.season.mix.summer.toFixed(3), au: s.season.mix.autumn.toFixed(3), wi: s.season.mix.winter.toFixed(3),
+    dP: lit('#ff9cc4'), dW: lit('#fff4f8'), dY: lit('#ffd23f'), dL: lit('#c9b6ff'), dO: lit('#f08a3c'), dR: lit('#d9483b'),
+    dG: lit('#3f8f4e'), dB: lit('#3a2e3a'), dBr: lit('#7a4a26'),
     bloom: mix(s.plants.bloom, NIGHT, (1-amb)*.7), bloomIn: mix(s.plants.bloom, '#ffcf6b', s.light.windowGlow*.3),
     bloomA: (.25 + .75*Math.max(s.season.mix.spring, s.season.mix.winter*.8, s.season.mix.summer*.6, s.season.mix.autumn*.6)).toFixed(3),
     wall: lit('#b9724f'), wallD: lit('#8a5038'), roof: lit('#5c3a42'), door: lit('#6b3f35'), trim: lit('#fbe7cf'),
@@ -330,6 +394,22 @@ function paintBar(date){
   $('marks').innerHTML = `<span style="left:${pos(t.sunrise)}">🌅 ${C.util.hhmm(t.sunrise)}</span><span style="left:${pos(t.sunset)}">🌇 ${C.util.hhmm(t.sunset)}</span>`;
 }
 
+
+/* 四個小卡各自的季節小物 */
+function deco(k, s){
+  const amb = s.light.ambientStrength, L = (h) => mix(h, NIGHT, Math.min(.8, (1-amb)*.8)), c = s.plants.canopyLit, tr = L('#7a4b36');
+  const tree = k === 'winter'
+    ? `<g stroke="${tr}" stroke-linecap="round" fill="none"><path d="M80 190V150M80 165L60 140M80 158L98 132M68 150L58 128M90 142L96 120" stroke-width="5"/></g>`
+    : `<rect x="76" y="160" width="8" height="30" fill="${tr}"/><circle cx="70" cy="148" r="28" fill="${c}"/><circle cx="94" cy="156" r="20" fill="${c}"/>`;
+  const extra = {
+    winter: `<path d="M0 178Q150 156 300 172V225H0Z" fill="${L('#f4f7ff')}" opacity=".9"/><circle cx="130" cy="196" r="12" fill="${L('#ffffff')}"/><circle cx="130" cy="178" r="8" fill="${L('#ffffff')}"/><path d="M124 172h12v-8h-12z" fill="${L('#d9483b')}"/>`,
+    spring: `<g fill="${L('#fff4f8')}"><circle cx="60" cy="140" r="4"/><circle cx="84" cy="150" r="4"/><circle cx="96" cy="160" r="3"/></g><g fill="${L('#ff9cc4')}"><circle cx="30" cy="200" r="4"/><circle cx="120" cy="205" r="4"/><circle cx="250" cy="198" r="4"/><circle cx="140" cy="214" r="3"/></g>`,
+    summer: `<g><path d="M126 200V160M144 202V168" stroke="${L('#3f8f4e')}" stroke-width="3"/><circle cx="126" cy="158" r="9" fill="${L('#ffd23f')}"/><circle cx="126" cy="158" r="4" fill="${L('#7a4a26')}"/><circle cx="144" cy="166" r="8" fill="${L('#ffd23f')}"/><circle cx="144" cy="166" r="3.5" fill="${L('#7a4a26')}"/></g>`,
+    autumn: `<g fill="${L('#d9483b')}"><circle cx="58" cy="138" r="10"/><circle cx="100" cy="160" r="8"/></g><g fill="${L('#f08a3c')}"><ellipse cx="80" cy="194" rx="34" ry="6"/><circle cx="132" cy="196" r="9"/></g><g fill="${L('#ffd23f')}"><circle cx="40" cy="206" r="3"/><circle cx="230" cy="200" r="3"/></g>`
+  }[k];
+  return k === 'winter' ? extra + tree : tree + extra;
+}
+
 const FOUR = [['winter','冬','01-20'],['spring','春','04-10'],['summer','夏','07-20'],['autumn','秋','10-25']];
 function paintFour(date, mins){
   const y = date.slice(0,4);
@@ -341,7 +421,7 @@ function paintFour(date, mins){
       <rect width="300" height="225" fill="url(#m${k})"/>${snow}
       <path d="M0 150L70 120 140 140 210 110 300 135V225H0Z" fill="${mix(mix(s.sky.horizon,s.sky.top,.5),'#101a33',(1-s.light.ambientStrength)*.55)}"/>
       <path d="M0 175Q150 150 300 170V225H0Z" fill="${s.plants.grassLit}"/>
-      <circle cx="70" cy="150" r="26" fill="${s.plants.foliageLit}"/><circle cx="90" cy="160" r="18" fill="${s.plants.foliageLit}"/>
+      ${deco(k, s)}
       <rect x="160" y="150" width="60" height="38" fill="${mix(mul('#b9724f', mix('#ffffff', s.light.ambientSky, .55)), NIGHT, Math.min(.86,1-s.light.ambientStrength))}"/><path d="M152 152L190 126 228 152Z" fill="#5c3a42"/>
       <rect x="182" y="160" width="16" height="12" fill="#ffd98a" opacity="${(.1+.9*s.light.windowGlow).toFixed(2)}"/></svg>
       <span class="t">${n}・${+md.slice(0,2)}/${+md.slice(3)}<br><b>${hm(mins)}</b> ${s.band.name}</span></button>`;

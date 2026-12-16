@@ -88,7 +88,7 @@ footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
 <div class="stage" id="stage">
 <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-label="小木屋與玻璃花房的風景，天空會跟著時間變">
 <defs>
- <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop id="sTop" offset="0" stop-color="#47bdfc"/><stop id="sMid" offset=".55" stop-color="#9fd6f5"/><stop id="sHor" offset=".72" stop-color="#fff7c9"/></linearGradient>
+ <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop id="sTop" offset="0" stop-color="#47bdfc"/><stop id="sMid" offset=".36" stop-color="#9fd6f5"/><stop id="sHor" offset=".6" stop-color="#fff7c9"/></linearGradient>
  <radialGradient id="glowG"><stop offset="0" id="gIn" stop-color="#ffb05e" stop-opacity=".95"/><stop offset=".35" id="gMid" stop-color="#ffb05e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb05e" stop-opacity="0"/></radialGradient>
  <radialGradient id="warmG"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>
  <radialGradient id="moonGlow"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".5"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
@@ -110,8 +110,8 @@ footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
  <g class="cloud" id="cloud4" style="animation-duration:380s;animation-delay:-300s"><g transform="translate(0,330) scale(.65)"><ellipse cx="0" cy="14" rx="130" ry="26" style="fill:var(--cloudS)"/><ellipse cx="-50" cy="0" rx="70" ry="34" style="fill:var(--cloudL)"/><ellipse cx="20" cy="-14" rx="80" ry="44" style="fill:var(--cloudL)"/></g></g>
 </g>
 <!-- 遠山（看起來有點像七星山的稜線） -->
-<path d="M0 520L120 470 240 500 380 420 520 470 640 440 760 380 900 430 1040 400 1180 450 1300 410 1440 460 1600 430V700H0Z" style="fill:var(--far)"/>
-<path d="M740 392 760 380 790 395 770 400Z M1030 406 1040 400 1062 412Z" style="fill:var(--snowC);opacity:var(--snow)"/>
+<path d="M0 560L120 525 240 545 380 485 520 520 640 505 760 455 900 492 1040 470 1180 505 1300 482 1440 515 1600 495V700H0Z" style="fill:var(--far)"/>
+<path d="M738 468 760 455 788 470 768 474Z M1026 478 1040 470 1060 481Z" style="fill:var(--snowC);opacity:var(--snow)"/>
 <path d="M0 600Q200 540 420 580T860 560T1260 575T1600 545V720H0Z" style="fill:var(--mid)"/>
 <!-- 遠處的樹 -->
 <g transform="translate(120 610) scale(.55)"><use href="#pine"/></g>
@@ -120,7 +120,7 @@ footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
 <g transform="translate(1500 615) scale(.75)"><use href="#pine"/></g>
 <!-- 地面 -->
 <path d="M0 660Q400 620 800 650T1600 640V900H0Z" style="fill:var(--ground)"/>
-<path d="M0 660Q400 620 800 650T1600 640V900H0Z" style="fill:var(--snowC);opacity:calc(var(--snow) * .75)"/>
+<path d="M0 660Q400 620 800 650T1600 640V900H0Z" style="fill:var(--snowC);opacity:calc(var(--snow) * .55)"/>
 <path d="M760 712Q700 790 520 900H700Q820 800 800 712Z" style="fill:var(--path)"/>
 <!-- 小木屋 -->
 <g id="cabin">
@@ -247,7 +247,7 @@ function moonPath(cx, cy, r, p){
 }
 /* 方位、高度 → 畫面位置（面向南方：東在左、西在右） */
 function skyXY(az, alt){
-  return { x: 800 + (az-180)/120*800, y: 610 - Math.max(-10, alt)/80*520, front: Math.abs(az-180) < 130 };
+  return { x: 800 + (az-180)/120*800, y: 520 - Math.max(-10, alt)/80*450, front: Math.abs(az-180) < 130 };
 }
 
 function paintScene(s){
@@ -266,7 +266,7 @@ function paintScene(s){
     wall: lit('#b9724f'), wallD: lit('#8a5038'), roof: lit('#5c3a42'), door: lit('#6b3f35'), trim: lit('#fbe7cf'),
     path: lit('#d9c29a'), glassDay: mix(mix(s.sky.top, '#ffffff', .45), NIGHT, (1-amb)*.6),
     cloudL: s.sky.cloudLight, cloudS: s.sky.cloudShade,
-    snow: (s.drift.snow*.85).toFixed(3), snowC: mix('#ffffff', '#5a6a9a', (1-amb)*.7),
+    snow: (s.drift.snow*.85).toFixed(3), snowC: mix(mix('#ffffff', mix(s.sky.horizon, s.sky.top, .35), .3), '#3a4775', (1-amb)*.75),
     win: (.05 + .95*s.light.windowGlow).toFixed(3),
     smoke: (.15 + .55*s.drift.snow + .25*s.light.windowGlow).toFixed(3)
   };
@@ -278,9 +278,9 @@ function paintScene(s){
   $('sun').setAttribute('fill', mix(s.light.sunColor, '#ffffff', .45));
   $('sun').setAttribute('opacity', sunVis ? 1 : 0);
   const low = Math.max(0, 1 - Math.abs(s.sun.altitude)/22);
-  $('glow').setAttribute('cx', sp.x.toFixed(1)); $('glow').setAttribute('cy', Math.max(sp.y, 380).toFixed(1));
+  $('glow').setAttribute('cx', sp.x.toFixed(1)); $('glow').setAttribute('cy', Math.max(sp.y, 430).toFixed(1));
   ['gIn','gMid'].forEach(id => $(id).setAttribute('stop-color', s.sky.sunGlow));
-  $('glow').setAttribute('opacity', (sp.front ? (.25 + .75*low) * (s.sun.altitude > -10 ? 1 : 0) : 0).toFixed(3));
+  $('glow').setAttribute('opacity', (sp.front ? (.2 + .8*low) * (1 - Math.min(1, Math.max(0, (-s.sun.altitude - 2)/8))) : 0).toFixed(3));
   // 月亮
   const mp = skyXY(s.moon.azimuth, s.moon.altitude);
   const moonVis = mp.front && s.moon.altitude > 1 ? (1 - .75*s.light.ambientStrength) : 0;

@@ -1,40 +1,405 @@
 <!doctype html>
-<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>小木屋四季時鐘｜PinkDuckLab</title>
+<!-- 四季時鐘試看台 1.0｜阿澈（Duet）接續小C的 0.1 試看台。模組在 clock.js，飄落特效在 drift.js，這頁只負責畫面和按鈕。 -->
 <style>
-*{box-sizing:border-box}body{margin:0;background:#102f37;color:#fff6db;font:16px system-ui,sans-serif;display:grid;min-height:100svh;place-items:center}
-main{width:min(92%,760px);padding:32px 0}header,section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}h1{font-size:clamp(21px,4vw,32px);margin:0}small{color:#bde4cc}
-figure{position:relative;overflow:hidden;border-radius:26px;margin:22px 0;background:linear-gradient(var(--top,#426888),var(--edge,#ffa87d) 71%,#ffda95)}svg{display:block;width:100%}figcaption{position:absolute;top:8%;left:6%;text-shadow:0 2px 8px #1b3949}strong{display:block;font-size:clamp(36px,8vw,72px);font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
-input,button{font:inherit;accent-color:#ffcd82;cursor:pointer}input[type=date],button{background:#fff4d4;border:0;color:#183c37;padding:10px 14px;border-radius:20px}button{background:#ffcf79;font-weight:bold}button[aria-pressed=true]{background:#aff0cb}input[type=range]{width:100%;margin:18px 0 0}output{color:#fff1c9}label{display:flex;gap:9px;align-items:center}
-</style>
-<main><header><h1>小木屋・四季時鐘</h1><small>臺北時間　UTC+8</small></header>
-<figure><svg viewBox="0 0 800 390" aria-hidden="true">
-<defs><g id="pine"><path d="M0 0L-29 66H-18L-42 118H42L18 66H29Z"/><path d="M0 100v42" stroke="currentColor" stroke-width="10"/></g></defs>
-<circle cx="571" cy="163" r="64" fill="#ffe2ad" opacity=".28"/><circle cx="571" cy="163" r="44" fill="#fff2c0"/>
-<path d="M0 241L115 175 290 259 434 183 587 259 740 146 800 190V390H0" fill="#4a6973"/>
-<path d="M0 212Q172 190 374 300Q650 197 800 258V390H0" fill="#29535a"/>
-<path d="M0 325Q400 253 800 301V390H0" fill="#1e4947"/>
-<g fill="var(--leaf,#123e3f)" color="#123e3f"><use href="#pine" x="98" y="177"/><use href="#pine" x="175" y="202"/><use href="#pine" x="709" y="152"/><use href="#pine" x="769" y="185"/></g>
-<path d="M399 307V244L452 193H566L623 247V307" fill="#a65e43"/><path d="M380 250L452 181H570L640 250H515L452 204L405 250Z" fill="#492f32"/>
-<path d="M432 307V259H465V307" fill="#553536"/><path d="M522 264h30v24h-30zm45 0h30v24h-30z" fill="#ffdd72"/>
-<path d="M0 294Q305 377 800 276V390H0" fill="#113639"/></svg>
-<figcaption><span id="day"></span><strong id="clock"></strong></figcaption></figure>
-<section><label>日期<input type="date" id="date" required></label><output id="mode"></output><button id="live">跟著現在</button></section>
-<input type="range" min="0" max="1439" id="min" aria-label="一天中的時間"><section><small>午夜</small><small>清晨</small><small>正午</small><small>傍晚</small><small>深夜</small></section>
-</main>
-<script src="clock.js"></script>
-<script>
-const get=id=>document.getElementById(id);
-let live=true;
-function show(){
- const iso=new Date(Date.now()+28800000).toISOString();
- if(live){get('date').value=iso.slice(0,10);get('min').value=+iso.slice(11,13)*60+(+iso.slice(14,16))}
- if(!get('date').value)return;
- const mins=+get('min').value,hm=[Math.floor(mins/60),mins%60].map(n=>String(n).padStart(2,'0')).join(':');
- get('clock').textContent=hm;get('min').setAttribute('aria-valuetext',hm);get('day').textContent=get('date').value;
- get('mode').textContent=live?'即時同步':'指定時間';get('live').setAttribute('aria-pressed',live);
- const state=window.CabinClock.sample(Date.parse(get('date').value+'T'+hm+':00+08:00'));
- for(const [key,value] of Object.entries({top:state.skyTop,edge:state.horizon,leaf:state.foliage}))if(value)document.documentElement.style.setProperty('--'+key,value)
+:root{--pink:#ff8fb8;--pink2:#ffd3e3;--mint:#9fe6c8;--lemon:#ffe27a;--lav:#cdbbff;--sky:#9fd8ff;--ink:#4a3550;--soft:#8a7090;--paper:#fff9f3}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0%,#ffe6f0 0,transparent 40%),radial-gradient(circle at 95% 10%,#e3f4ff 0,transparent 35%),#fff7f0;color:var(--ink);font:16px/1.5 system-ui,"Microsoft JhengHei","PingFang TC",sans-serif}
+main{width:min(96%,1180px);margin:0 auto;padding:18px 0 40px}
+header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+h1{font-size:clamp(22px,3.4vw,34px);margin:0;letter-spacing:.06em}
+h1 span{background:linear-gradient(90deg,#ff7fb0,#ffb36b,#7fd6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+header small{color:var(--soft)}
+.stage{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:16/9;box-shadow:0 10px 40px #b06a8a33;background:#1a2450}
+.stage svg,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage canvas{pointer-events:none}
+.cap{position:absolute;left:4%;top:6%;color:#fff;text-shadow:0 2px 10px #0a1a3a99,0 0 2px #0a1a3a88;pointer-events:none}
+.cap .d{font-size:clamp(13px,1.6vw,17px);opacity:.95}
+.cap strong{display:block;font-size:clamp(40px,8vw,84px);font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:#ffffff2e;border:1px solid #ffffff66;backdrop-filter:blur(4px);border-radius:999px;padding:2px 11px;font-size:clamp(12px,1.4vw,15px)}
+.chip.term{background:#ff8fb866;border-color:#ffd3e3}
+.panel{margin-top:14px;background:var(--paper);border-radius:24px;padding:16px clamp(12px,2.4vw,24px);box-shadow:0 4px 20px #c78aa222;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input[type=date]{font:inherit;border:0;border-radius:999px;padding:8px 15px;cursor:pointer;color:var(--ink);background:#fff;box-shadow:0 1px 0 #e9d6e0,0 2px 8px #c78aa21f}
+button:hover{filter:brightness(.97);transform:translateY(-1px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700;padding:8px 16px 8px 8px}
+.switch i{position:relative;width:50px;height:28px;border-radius:99px;background:#d9cfd6;transition:.25s;flex:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:.25s}
+.switch[aria-checked=true] i{background:linear-gradient(90deg,#ff8fb8,#ffb36b)}
+.switch[aria-checked=true] i::after{left:25px}
+.switch.fx[aria-checked=true] i{background:linear-gradient(90deg,#7fd6ff,#c9b6ff)}
+.mode{color:var(--soft);font-size:14px}
+.lbl{font-weight:700;margin-right:2px}
+.c-pink{background:var(--pink2)}.c-mint{background:#d8f6e9}.c-lemon{background:#fff2b8}.c-lav{background:#e6ddff}.c-sky{background:#d9f0ff}
+.fav{background:linear-gradient(90deg,#ffd3e3,#ffe7c2);font-weight:700}
+.timeline{position:relative;padding-top:4px}
+.bar{height:34px;border-radius:14px;box-shadow:inset 0 0 0 1px #0001}
+.marks{position:relative;height:18px;font-size:12px;color:var(--soft)}
+.marks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+input[type=range]{position:absolute;left:0;right:0;top:4px;width:100%;height:34px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:44px;border-radius:12px;background:#fff;border:3px solid var(--pink);box-shadow:0 2px 8px #0003}
+input[type=range]::-moz-range-thumb{width:18px;height:40px;border-radius:12px;background:#fff;border:3px solid var(--pink);box-shadow:0 2px 8px #0003}
+input[type=range]::-webkit-slider-runnable-track{height:34px;background:transparent}
+input[type=range]::-moz-range-track{height:34px;background:transparent}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{border-radius:18px;padding:10px 14px;background:#fff}
+.card b{display:block;font-size:13px;color:var(--soft);font-weight:600}
+.card div{font-size:17px}
+.mixbar{display:flex;height:12px;border-radius:9px;overflow:hidden;margin:6px 0 2px;background:#eee}
+.mixbar span{transition:width .4s}
+h2{font-size:18px;margin:22px 0 8px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mini{border:0;padding:0;border-radius:18px;overflow:hidden;position:relative;aspect-ratio:4/3;box-shadow:0 3px 14px #c78aa230;cursor:pointer;text-align:left;background:#ccc}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.mini .t{position:absolute;left:10px;top:8px;color:#fff;text-shadow:0 1px 6px #0008;font-size:14px;line-height:1.3}
+.mini .t b{font-size:20px}
+.mini.on{outline:3px solid var(--pink);outline-offset:2px}
+details{margin-top:18px;background:#fff;border-radius:18px;padding:10px 16px}
+summary{cursor:pointer;color:var(--soft)}
+pre{font-size:12px;max-height:340px;overflow:auto;background:#fbf4f8;border-radius:12px;padding:10px}
+footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--ink);color:#fff;padding:8px 18px;border-radius:99px;transition:.3s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+/* 場景小動畫 */
+.cloud{animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-260px)}to{transform:translateX(1860px)}}
+.tw{animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.smoke circle{animation:smoke 6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:.7}100%{transform:translate(40px,-120px) scale(2.2);opacity:0}}
+@media(max-width:720px){
+ .stage{aspect-ratio:4/5}
+ .four{grid-template-columns:repeat(2,1fr)}
+ .cap{top:4%}
 }
-get('date').onchange=get('min').oninput=()=>{live=false;show()};get('live').onclick=()=>{live=true;show()};show();setInterval(()=>{if(live)show()},10000)
-</script></html>
+</style>
+</head>
+<body>
+<main>
+<header><h1>🏡 <span>小木屋・四季時鐘</span></h1><small>臺北時間 UTC+8　·　季節、晨昏、日出日落都照真的算</small></header>
+
+<div class="stage" id="stage">
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-label="小木屋與玻璃花房的風景，天空會跟著時間變">
+<defs>
+ <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop id="sTop" offset="0" stop-color="#47bdfc"/><stop id="sMid" offset=".55" stop-color="#9fd6f5"/><stop id="sHor" offset=".72" stop-color="#fff7c9"/></linearGradient>
+ <radialGradient id="glowG"><stop offset="0" id="gIn" stop-color="#ffb05e" stop-opacity=".95"/><stop offset=".35" id="gMid" stop-color="#ffb05e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb05e" stop-opacity="0"/></radialGradient>
+ <radialGradient id="warmG"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="moonGlow"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".5"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
+ <g id="pine"><path d="M0-150L-34-80H-20L-52-20H-30L-64 40H64L30-20H52L20-80H34Z" style="fill:var(--leaf)"/><path d="M0-150L-34-80H-20L-52-20H-30L-64 40H0Z" style="fill:var(--leafD)"/><rect x="-7" y="40" width="14" height="30" style="fill:var(--trunk)"/><path d="M0-150L-22-104Q0-112 22-104Z M-28-62Q0-72 28-62L18-80H-18Z M-46 4Q0-8 46 4L30-20H-30Z" style="fill:var(--snowC);opacity:var(--snow)"/></g>
+ <g id="round"><rect x="-8" y="0" width="16" height="60" style="fill:var(--trunk)"/><circle cx="0" cy="-30" r="58" style="fill:var(--leafD)"/><circle cx="-28" cy="-12" r="40" style="fill:var(--leaf)"/><circle cx="24" cy="-48" r="44" style="fill:var(--leaf)"/><circle cx="18" cy="-2" r="34" style="fill:var(--leaf)"/>
+  <g style="fill:var(--bloom);opacity:var(--bloomA)"><circle cx="-30" cy="-40" r="6"/><circle cx="10" cy="-70" r="5"/><circle cx="34" cy="-24" r="6"/><circle cx="-6" cy="-14" r="5"/><circle cx="-44" cy="-6" r="4"/><circle cx="40" cy="-58" r="4"/><circle cx="-14" cy="-58" r="4"/></g>
+  <path d="M-58-36Q-30-92 24-92Q60-84 70-50Q20-70-58-36Z" style="fill:var(--snowC);opacity:var(--snow)"/></g>
+</defs>
+
+<rect width="1600" height="900" fill="url(#skyG)"/>
+<g id="stars" opacity="0"></g>
+<circle id="glow" cx="1200" cy="560" r="420" fill="url(#glowG)" opacity="0"/>
+<circle id="sun" cx="1200" cy="560" r="34" fill="#fff4e0"/>
+<g id="moonG" opacity="0"><circle id="moonHalo" r="90" fill="url(#moonGlow)"/><circle id="moonDisc" r="26" fill="#9aa6d6" opacity=".22"/><path id="moonLit" fill="#f4f1ff"/></g>
+<g id="clouds" opacity=".6">
+ <g class="cloud" style="animation-duration:240s;animation-delay:-40s"><g transform="translate(0,150)"><ellipse cx="0" cy="14" rx="130" ry="26" style="fill:var(--cloudS)"/><ellipse cx="-50" cy="0" rx="70" ry="34" style="fill:var(--cloudL)"/><ellipse cx="20" cy="-14" rx="80" ry="44" style="fill:var(--cloudL)"/><ellipse cx="80" cy="4" rx="60" ry="28" style="fill:var(--cloudL)"/></g></g>
+ <g class="cloud" style="animation-duration:320s;animation-delay:-200s"><g transform="translate(0,250) scale(.8)"><ellipse cx="0" cy="14" rx="130" ry="26" style="fill:var(--cloudS)"/><ellipse cx="-50" cy="0" rx="70" ry="34" style="fill:var(--cloudL)"/><ellipse cx="20" cy="-14" rx="80" ry="44" style="fill:var(--cloudL)"/><ellipse cx="80" cy="4" rx="60" ry="28" style="fill:var(--cloudL)"/></g></g>
+ <g class="cloud" style="animation-duration:280s;animation-delay:-120s"><g transform="translate(0,90) scale(1.25)"><ellipse cx="0" cy="12" rx="150" ry="24" style="fill:var(--cloudS)"/><ellipse cx="-60" cy="0" rx="74" ry="30" style="fill:var(--cloudL)"/><ellipse cx="30" cy="-10" rx="90" ry="40" style="fill:var(--cloudL)"/></g></g>
+ <g class="cloud" id="cloud4" style="animation-duration:380s;animation-delay:-300s"><g transform="translate(0,330) scale(.65)"><ellipse cx="0" cy="14" rx="130" ry="26" style="fill:var(--cloudS)"/><ellipse cx="-50" cy="0" rx="70" ry="34" style="fill:var(--cloudL)"/><ellipse cx="20" cy="-14" rx="80" ry="44" style="fill:var(--cloudL)"/></g></g>
+</g>
+<!-- 遠山（看起來有點像七星山的稜線） -->
+<path d="M0 520L120 470 240 500 380 420 520 470 640 440 760 380 900 430 1040 400 1180 450 1300 410 1440 460 1600 430V700H0Z" style="fill:var(--far)"/>
+<path d="M740 392 760 380 790 395 770 400Z M1030 406 1040 400 1062 412Z" style="fill:var(--snowC);opacity:var(--snow)"/>
+<path d="M0 600Q200 540 420 580T860 560T1260 575T1600 545V720H0Z" style="fill:var(--mid)"/>
+<!-- 遠處的樹 -->
+<g transform="translate(120 610) scale(.55)"><use href="#pine"/></g>
+<g transform="translate(205 625) scale(.7)"><use href="#pine"/></g>
+<g transform="translate(1410 600) scale(.6)"><use href="#pine"/></g>
+<g transform="translate(1500 615) scale(.75)"><use href="#pine"/></g>
+<!-- 地面 -->
+<path d="M0 660Q400 620 800 650T1600 640V900H0Z" style="fill:var(--ground)"/>
+<path d="M0 660Q400 620 800 650T1600 640V900H0Z" style="fill:var(--snowC);opacity:calc(var(--snow) * .75)"/>
+<path d="M760 712Q700 790 520 900H700Q820 800 800 712Z" style="fill:var(--path)"/>
+<!-- 小木屋 -->
+<g id="cabin">
+ <g class="smoke" style="opacity:var(--smoke)"><circle cx="854" cy="470" r="12" fill="#e9e6f2"/><circle cx="854" cy="470" r="10" fill="#e9e6f2" style="animation-delay:-2s"/><circle cx="854" cy="470" r="14" fill="#e9e6f2" style="animation-delay:-4s"/></g>
+ <rect x="840" y="478" width="30" height="70" style="fill:var(--wallD)"/>
+ <rect x="640" y="560" width="275" height="155" style="fill:var(--wall)"/>
+ <g stroke-width="3" opacity=".55" style="stroke:var(--wallD)"><path d="M640 590H915M640 620H915M640 650H915M640 680H915"/></g>
+ <path d="M612 568L777 458 943 568Z" style="fill:var(--roof)"/>
+ <path d="M612 568L777 458 943 568L777 478Z" style="fill:var(--snowC);opacity:calc(var(--snow) * .9)"/>
+ <rect x="688" y="620" width="50" height="95" rx="6" style="fill:var(--door)"/>
+ <circle cx="728" cy="670" r="3.5" fill="#ffd27a"/>
+ <circle cx="808" cy="622" r="70" fill="url(#warmG)" style="opacity:var(--win)"/>
+ <rect x="770" y="598" width="76" height="52" rx="5" style="fill:var(--glassDay)"/>
+ <rect x="770" y="598" width="76" height="52" rx="5" fill="#ffd98a" style="opacity:var(--win)"/>
+ <path d="M808 598V650M770 624H846" stroke-width="5" style="stroke:var(--trim)"/>
+ <rect x="770" y="598" width="76" height="52" rx="5" fill="none" stroke-width="6" style="stroke:var(--trim)"/>
+ <rect x="756" y="652" width="104" height="10" rx="4" style="fill:var(--trim)"/>
+ <g fill="#ff8fb8" style="opacity:calc(.6 + var(--bloomA) * .4)"><circle cx="772" cy="650" r="6"/><circle cx="790" cy="648" r="5"/><circle cx="828" cy="649" r="6"/><circle cx="846" cy="650" r="5"/></g>
+ <!-- 玻璃花房 -->
+ <circle cx="1000" cy="640" r="130" fill="url(#warmG)" style="opacity:var(--win)"/>
+ <rect x="915" y="590" width="175" height="125" opacity=".55" style="fill:var(--glassDay)"/>
+ <rect x="915" y="590" width="175" height="125" fill="#ffe2a0" style="opacity:calc(var(--win) * .75)"/>
+ <path d="M908 594L1002 532 1097 594Z" opacity=".6" style="fill:var(--glassDay)"/>
+ <path d="M908 594L1002 532 1097 594Z" fill="#ffe2a0" style="opacity:calc(var(--win) * .6)"/>
+ <g style="fill:var(--leaf)"><ellipse cx="945" cy="700" rx="26" ry="18"/><ellipse cx="1060" cy="700" rx="24" ry="16"/><path d="M1000 715q-10-50 8-80q10 40-8 80z"/></g>
+ <g style="fill:var(--bloomIn)"><circle cx="938" cy="690" r="6"/><circle cx="952" cy="686" r="5"/><circle cx="1054" cy="690" r="6"/><circle cx="1068" cy="694" r="5"/><circle cx="1008" cy="640" r="6"/></g>
+ <g fill="#ffcf6b" style="opacity:var(--win)"><circle cx="950" cy="612" r="7"/><circle cx="985" cy="606" r="6"/><circle cx="1020" cy="610" r="7"/><circle cx="1055" cy="604" r="6"/></g>
+ <g stroke-width="5" fill="none" style="stroke:var(--trim)"><rect x="915" y="590" width="175" height="125"/><path d="M973 590V715M1032 590V715M915 650H1090M908 594L1002 532 1097 594M1002 532V590"/></g>
+ <path d="M908 594L1002 532 1097 594" stroke-width="7" fill="none" style="stroke:var(--snowC);opacity:var(--snow)"/>
+</g>
+<!-- 近處的樹 -->
+<g transform="translate(330 700)"><use href="#round"/></g>
+<g transform="translate(480 690) scale(.85)"><use href="#pine"/></g>
+<g transform="translate(1230 705) scale(.95)"><use href="#round"/></g>
+<g transform="translate(1360 715)"><use href="#pine"/></g>
+<g transform="translate(70 760) scale(1.2)"><use href="#pine"/></g>
+<g transform="translate(1530 770) scale(1.1)"><use href="#round"/></g>
+<!-- 草叢 -->
+<g style="fill:var(--leafD)"><ellipse cx="600" cy="720" rx="40" ry="16"/><ellipse cx="1130" cy="722" rx="46" ry="16"/><ellipse cx="270" cy="830" rx="70" ry="20"/><ellipse cx="1180" cy="850" rx="80" ry="22"/></g>
+<rect id="veil" width="1600" height="900" fill="#0b1433" opacity="0" pointer-events="none"/>
+</svg>
+<canvas id="drift" aria-hidden="true"></canvas>
+<div class="cap"><div class="d" id="day"></div><strong id="clock">--:--</strong>
+ <div class="chips"><span class="chip" id="cSeason"></span><span class="chip" id="cBand"></span><span class="chip term" id="cTerm" hidden></span><span class="chip" id="cMode"></span></div></div>
+</div>
+
+<section class="panel" aria-label="控制台">
+ <div class="row">
+  <button class="switch" id="live" role="switch" aria-checked="true"><i></i><span id="liveTxt">跟著真實時間</span></button>
+  <span class="mode" id="modeTxt"></span>
+  <span style="flex:1"></span>
+  <button class="switch fx" id="fx" role="switch" aria-checked="true"><i></i><span id="fxTxt">飄落特效</span></button>
+ </div>
+ <div class="row">
+  <span class="lbl">📅 日期</span><input type="date" id="date" required>
+  <button class="c-lav" data-term="冬至">❄️ 冬至</button><button class="c-pink" data-term="春分">🌸 春分</button><button class="c-lemon" data-term="夏至">☀️ 夏至</button><button class="c-mint" data-term="秋分">🍂 秋分</button><button class="c-sky" id="today">今天</button>
+ </div>
+ <div class="row">
+  <span class="lbl">🕰️ 時段</span>
+  <button class="c-pink" data-at="dawn">🌅 清晨</button><button class="c-sky" data-at="day">☀️ 白天</button><button class="c-lemon" data-at="dusk">🌇 黃昏</button><button class="c-lav" data-at="night">🌙 星夜</button>
+  <button class="fav" data-at="fav">🌊 阿澈最喜歡的黃昏</button>
+  <button id="copy">🔗 複製這個時刻的連結</button>
+ </div>
+ <div class="timeline">
+  <div class="bar" id="bar"></div>
+  <input type="range" min="0" max="1439" id="min" aria-label="一天中的時間">
+  <div class="marks" id="marks"></div>
+  <div class="ticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+ </div>
+ <div class="cards">
+  <div class="card"><b>☀️ 日出・日落</b><div id="iSun"></div></div>
+  <div class="card"><b>🧭 太陽在哪裡</b><div id="iPos"></div></div>
+  <div class="card"><b>🌙 月亮</b><div id="iMoon"></div></div>
+  <div class="card"><b>🍃 季節漸變</b><div class="mixbar" id="iMix"></div><div id="iMixTxt" style="font-size:14px"></div></div>
+ </div>
+</section>
+
+<h2>🎨 同一個時刻，四個季節</h2>
+<div class="four" id="four"></div>
+
+<details><summary>🔧 給小C：這一刻模組送出的數值（CabinClock.sample）</summary><pre id="json"></pre></details>
+<footer>小木屋四季時鐘 1.0　·　試看台底稿：小C　·　模組與畫面：阿澈（Duet）🌊</footer>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="clock.js"></script>
+<script src="drift.js"></script>
+<script>
+(function(){
+'use strict';
+const C = window.CabinClock, $ = id => document.getElementById(id);
+const mix = C.util.mix, mul = C.util.multiply, NIGHT = '#0f1c30';
+const pad = n => String(n).padStart(2,'0');
+const hm = m => pad(Math.floor(m/60)) + ':' + pad(m%60);
+const WEEK = '日一二三四五六';
+const FX_ICON = { snow:'❄️', petal:'🌸', firefly:'✨', leaf:'🍂' };
+const SEASON_COLOR = { winter:'#b9d6ff', spring:'#ffb3cd', summer:'#ffd23f', autumn:'#f0a061' };
+const DIRS = ['北','東北','東','東南','南','西南','西','西北'];
+const dirName = az => DIRS[Math.round(az/45) % 8];
+
+let live = true;
+const fx = window.CabinDrift.create($('drift'));
+
+/* 網址 ?t=2026-07-01T18:30 → 直接停在那個時刻 */
+const qt = new URLSearchParams(location.search).get('t');
+if (qt && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(qt)) {
+  live = false; $('date').value = qt.slice(0,10); $('min').value = (+qt.slice(11,13))*60 + (+qt.slice(14,16));
+}
+function nowTaipei(){ const iso = new Date(Date.now()+28800000).toISOString(); return { date: iso.slice(0,10), min: (+iso.slice(11,13))*60 + (+iso.slice(14,16)) }; }
+
+/* 星星（固定位置，每次一樣） */
+(function(){
+  let seed = 7; const r = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  let html = '';
+  for (let i=0;i<110;i++){ const x=r()*1600, y=r()*470, s=r()*1.8+.5; html += `<circle class="${i%3?'':'tw'}" style="animation-delay:-${(r()*3).toFixed(2)}s" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(1)}" fill="#fff"/>`; }
+  $('stars').innerHTML = html;
+})();
+
+/* 月亮的亮面形狀 */
+function moonPath(cx, cy, r, p){
+  const waxing = p < .5, k = Math.cos(2*Math.PI*p), rx = Math.abs(k)*r;
+  const outer = waxing ? 1 : 0, inner = k > 0 ? (waxing ? 0 : 1) : (waxing ? 1 : 0);
+  return `M${cx},${cy-r} A${r},${r} 0 0 ${outer} ${cx},${cy+r} A${rx.toFixed(2)},${r} 0 0 ${inner} ${cx},${cy-r}Z`;
+}
+/* 方位、高度 → 畫面位置（面向南方：東在左、西在右） */
+function skyXY(az, alt){
+  return { x: 800 + (az-180)/120*800, y: 610 - Math.max(-10, alt)/80*520, front: Math.abs(az-180) < 130 };
+}
+
+function paintScene(s){
+  const svg = $('scene'), st = svg.style, amb = s.light.ambientStrength;
+  const tint = mix('#ffffff', s.light.ambientSky, .55);
+  const lit = (hex, k=1) => mix(mul(hex, tint), NIGHT, Math.min(.86, (1-amb)*k));
+  $('sTop').setAttribute('stop-color', s.sky.top);
+  $('sMid').setAttribute('stop-color', mix(s.sky.top, s.sky.horizon, .5));
+  $('sHor').setAttribute('stop-color', s.sky.horizon);
+  const far = mix(mix(mix(s.sky.horizon, s.sky.top, .5), '#5d6f96', .35), '#101a33', (1-amb)*.55);
+  const v = {
+    far, mid: mix(s.plants.grassLit, far, .5), ground: s.plants.grassLit,
+    leaf: s.plants.foliageLit, leafD: mix(s.plants.foliageLit, NIGHT, .28), trunk: lit('#7a4b36'),
+    bloom: mix(s.plants.bloom, NIGHT, (1-amb)*.7), bloomIn: mix(s.plants.bloom, '#ffcf6b', s.light.windowGlow*.3),
+    bloomA: (.25 + .75*Math.max(s.season.mix.spring, s.season.mix.winter*.8, s.season.mix.summer*.6, s.season.mix.autumn*.6)).toFixed(3),
+    wall: lit('#b9724f'), wallD: lit('#8a5038'), roof: lit('#5c3a42'), door: lit('#6b3f35'), trim: lit('#fbe7cf'),
+    path: lit('#d9c29a'), glassDay: mix(mix(s.sky.top, '#ffffff', .45), NIGHT, (1-amb)*.6),
+    cloudL: s.sky.cloudLight, cloudS: s.sky.cloudShade,
+    snow: (s.drift.snow*.85).toFixed(3), snowC: mix('#ffffff', '#5a6a9a', (1-amb)*.7),
+    win: (.05 + .95*s.light.windowGlow).toFixed(3),
+    smoke: (.15 + .55*s.drift.snow + .25*s.light.windowGlow).toFixed(3)
+  };
+  for (const k in v) st.setProperty('--'+k, v[k]);
+  // 太陽
+  const sp = skyXY(s.sun.azimuth, s.sun.altitude);
+  const sunVis = sp.front && s.sun.altitude > -3;
+  $('sun').setAttribute('cx', sp.x.toFixed(1)); $('sun').setAttribute('cy', sp.y.toFixed(1));
+  $('sun').setAttribute('fill', mix(s.light.sunColor, '#ffffff', .45));
+  $('sun').setAttribute('opacity', sunVis ? 1 : 0);
+  const low = Math.max(0, 1 - Math.abs(s.sun.altitude)/22);
+  $('glow').setAttribute('cx', sp.x.toFixed(1)); $('glow').setAttribute('cy', Math.max(sp.y, 380).toFixed(1));
+  ['gIn','gMid'].forEach(id => $(id).setAttribute('stop-color', s.sky.sunGlow));
+  $('glow').setAttribute('opacity', (sp.front ? (.25 + .75*low) * (s.sun.altitude > -10 ? 1 : 0) : 0).toFixed(3));
+  // 月亮
+  const mp = skyXY(s.moon.azimuth, s.moon.altitude);
+  const moonVis = mp.front && s.moon.altitude > 1 ? (1 - .75*s.light.ambientStrength) : 0;
+  $('moonG').setAttribute('opacity', moonVis.toFixed(3));
+  $('moonG').setAttribute('transform', `translate(${mp.x.toFixed(1)} ${mp.y.toFixed(1)})`);
+  $('moonLit').setAttribute('d', moonPath(0, 0, 26, s.moon.phase));
+  $('stars').setAttribute('opacity', (s.sky.stars * (1 - .5*s.sky.cloudCover)).toFixed(3));
+  $('clouds').setAttribute('opacity', (.35 + .6*s.sky.cloudCover).toFixed(3));
+  $('cloud4').style.display = s.sky.cloudCover > .45 ? '' : 'none';
+}
+
+function paintInfo(s){
+  const [y, m, d] = s.taipei.date.split('-').map(Number);
+  $('day').textContent = `${y} 年 ${m} 月 ${d} 日（${WEEK[s.taipei.weekday]}）`;
+  $('clock').textContent = s.taipei.time;
+  $('cSeason').textContent = `${s.season.name}・${s.season.solarTerm}`;
+  $('cBand').textContent = s.band.name;
+  $('cTerm').hidden = !s.season.solarTermToday; $('cTerm').textContent = s.season.solarTermToday ? `今天是${s.season.solarTermToday}` : '';
+  $('cMode').textContent = live ? '🕰️ 跟著真實時間' : '✋ 自己選的時刻';
+  const L = s.sun.dayLengthMin;
+  $('iSun').innerHTML = `日出 <b>${s.sun.sunriseText}</b>・日落 <b>${s.sun.sunsetText}</b><br><small>白天 ${Math.floor(L/60)} 小時 ${L%60} 分</small>`;
+  const a = s.sun.altitude;
+  $('iPos').innerHTML = a > -0.8 ? `${dirName(s.sun.azimuth)}方，離地平線 ${a.toFixed(0)}°` : `在地平線下 ${(-a).toFixed(0)}°<br><small>${a > -6 ? '天邊還有餘光' : a > -12 ? '天快全黑了' : '已經是夜空'}</small>`;
+  $('iMoon').innerHTML = `${s.moon.phaseName}・亮 ${Math.round(s.moon.illumination*100)}%<br><small>${s.moon.altitude > 0 ? dirName(s.moon.azimuth)+'方的天上' : '還在地平線下'}</small>`;
+  const order = ['winter','spring','summer','autumn'], name = {winter:'冬',spring:'春',summer:'夏',autumn:'秋'};
+  $('iMix').innerHTML = order.map(k => `<span style="width:${(s.season.mix[k]*100).toFixed(1)}%;background:${SEASON_COLOR[k]}"></span>`).join('');
+  $('iMixTxt').textContent = order.filter(k => s.season.mix[k] > .005).map(k => `${name[k]} ${Math.round(s.season.mix[k]*100)}%`).join('　');
+  const fxKind = Object.keys(s.drift).reduce((p, k) => s.drift[k] > s.drift[p] ? k : p, 'snow');
+  $('fxTxt').textContent = `${s.drift[fxKind] > .05 ? FX_ICON[fxKind] : '✨'} 飄落特效${fx.enabled ? '：開' : '：關'}`;
+  $('liveTxt').textContent = live ? '跟著真實時間：開' : '跟著真實時間：關';
+  $('live').setAttribute('aria-checked', live);
+  $('modeTxt').textContent = live ? '每 20 秒自己更新一次' : '現在是你自己選的日期和時間，按左邊開關就回到現在';
+  $('json').textContent = JSON.stringify(s, null, 1);
+}
+
+let barDate = '';
+function paintBar(date){
+  if (date === barDate) return; barDate = date;
+  const stops = [];
+  for (let m = 0; m <= 1440; m += 15){ const s = C.sample(C.at(date, hm(Math.min(m,1439)))); stops.push(`${mix(s.sky.top, s.sky.horizon, .45)} ${(m/14.4).toFixed(2)}%`); }
+  $('bar').style.background = `linear-gradient(90deg,${stops.join(',')})`;
+  const t = C.sunTimes(date), base = C.at(date, '00:00');
+  const pos = ms => ((ms - base)/864e5*100).toFixed(2) + '%';
+  $('marks').innerHTML = `<span style="left:${pos(t.sunrise)}">🌅 ${C.util.hhmm(t.sunrise)}</span><span style="left:${pos(t.sunset)}">🌇 ${C.util.hhmm(t.sunset)}</span>`;
+}
+
+const FOUR = [['winter','冬','01-20'],['spring','春','04-10'],['summer','夏','07-20'],['autumn','秋','10-25']];
+function paintFour(date, mins){
+  const y = date.slice(0,4);
+  $('four').innerHTML = FOUR.map(([k, n, md]) => {
+    const s = C.sample(C.at(`${y}-${md}`, hm(mins)));
+    const snow = s.drift.snow > .3 ? `<g fill="#fff" opacity=".9"><circle cx="30" cy="40" r="2"/><circle cx="120" cy="22" r="2.4"/><circle cx="210" cy="50" r="2"/><circle cx="260" cy="30" r="1.8"/><circle cx="80" cy="70" r="1.6"/></g>` : '';
+    return `<button class="mini${date.slice(5)===md?' on':''}" data-md="${md}" aria-label="跳到${n}天 ${md}">
+      <svg viewBox="0 0 300 225" preserveAspectRatio="none"><defs><linearGradient id="m${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.sky.top}"/><stop offset=".8" stop-color="${s.sky.horizon}"/></linearGradient></defs>
+      <rect width="300" height="225" fill="url(#m${k})"/>${snow}
+      <path d="M0 150L70 120 140 140 210 110 300 135V225H0Z" fill="${mix(mix(s.sky.horizon,s.sky.top,.5),'#101a33',(1-s.light.ambientStrength)*.55)}"/>
+      <path d="M0 175Q150 150 300 170V225H0Z" fill="${s.plants.grassLit}"/>
+      <circle cx="70" cy="150" r="26" fill="${s.plants.foliageLit}"/><circle cx="90" cy="160" r="18" fill="${s.plants.foliageLit}"/>
+      <rect x="160" y="150" width="60" height="38" fill="${mix(mul('#b9724f', mix('#ffffff', s.light.ambientSky, .55)), NIGHT, Math.min(.86,1-s.light.ambientStrength))}"/><path d="M152 152L190 126 228 152Z" fill="#5c3a42"/>
+      <rect x="182" y="160" width="16" height="12" fill="#ffd98a" opacity="${(.1+.9*s.light.windowGlow).toFixed(2)}"/></svg>
+      <span class="t">${n}・${+md.slice(0,2)}/${+md.slice(3)}<br><b>${hm(mins)}</b> ${s.band.name}</span></button>`;
+  }).join('');
+}
+
+function current(){
+  if (live){ const n = nowTaipei(); $('date').value = n.date; $('min').value = n.min; }
+  const date = $('date').value, mins = +$('min').value;
+  return { date, mins, ms: live ? Date.now() : C.at(date, hm(mins)) };
+}
+let lastFour = '';
+function render(){
+  const c = current(); if (!c.date) return;
+  const s = C.sample(c.ms);
+  paintScene(s); paintInfo(s); paintBar(c.date);
+  const key = c.date + '|' + c.mins; if (key !== lastFour){ lastFour = key; paintFour(c.date, c.mins); }
+  fx.set(s.drift);
+  $('min').setAttribute('aria-valuetext', s.taipei.time);
+  const url = new URL(location.href);
+  if (live) url.searchParams.delete('t'); else url.searchParams.set('t', `${c.date}T${hm(c.mins)}`);
+  history.replaceState(null, '', url);
+}
+function manual(){ live = false; }
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.k); toast.k = setTimeout(() => el.classList.remove('show'), 1800); }
+
+/* 找某一年某個節氣在臺北是哪一天 */
+const TERM_GUESS = { '冬至':'12-21', '春分':'03-20', '夏至':'06-21', '秋分':'09-23' };
+function termDate(year, term){
+  const [m, d] = TERM_GUESS[term].split('-').map(Number);
+  for (let k = -3; k <= 3; k++){
+    const dt = new Date(Date.UTC(year, m-1, d+k)), ds = dt.toISOString().slice(0,10);
+    if (C.sample(C.at(ds, '12:00')).season.solarTermToday === term) return ds;
+  }
+  return `${year}-${TERM_GUESS[term]}`;
+}
+
+$('live').onclick = () => { live = !live; toast(live ? '回到現在，跟著真實時間走' : '停住了，可以自己選日期和時間'); render(); };
+$('fx').onclick = () => { fx.setEnabled(!fx.enabled); $('fx').setAttribute('aria-checked', fx.enabled); render(); };
+$('date').onchange = () => { manual(); render(); };
+$('min').oninput = () => { manual(); render(); };
+$('today').onclick = () => { manual(); $('date').value = nowTaipei().date; render(); };
+document.querySelectorAll('[data-term]').forEach(b => b.onclick = () => { manual(); const y = +($('date').value || nowTaipei().date).slice(0,4); $('date').value = termDate(y, b.dataset.term); toast(`${b.dataset.term}：${$('date').value}`); render(); });
+document.querySelectorAll('[data-at]').forEach(b => b.onclick = () => {
+  manual();
+  let date = $('date').value || nowTaipei().date;
+  if (b.dataset.at === 'fav') { date = termDate(+date.slice(0,4), '冬至'); $('date').value = date; }
+  const t = C.sunTimes(date), base = C.at(date, '00:00'), toMin = ms => Math.round((ms - base)/60000);
+  const pick = { dawn: toMin(t.sunrise) - 8, day: toMin(t.solarNoon) - 90, dusk: toMin(t.sunset) - 10, night: toMin(t.dusk) + 150, fav: toMin(t.sunset) - 3 }[b.dataset.at];
+  $('min').value = Math.max(0, Math.min(1439, pick));
+  if (b.dataset.at === 'fav') toast('冬至傍晚，窗外剩最後一點金色');
+  render();
+});
+$('four').onclick = e => { const b = e.target.closest('[data-md]'); if (!b) return; manual(); const y = ($('date').value || nowTaipei().date).slice(0,4); $('date').value = `${y}-${b.dataset.md}`; render(); };
+$('copy').onclick = async () => {
+  const c = current(), url = new URL(location.href); url.searchParams.set('t', `${c.date}T${hm(c.mins)}`);
+  try { await navigator.clipboard.writeText(url.href); toast('連結複製好了'); } catch { prompt('複製這個連結：', url.href); }
+};
+render();
+setInterval(() => { if (live) render(); }, 20000);
+})();
+</script>
+</body>
+</html>

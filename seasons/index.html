@@ -96,7 +96,7 @@ footer{margin-top:16px;text-align:center;color:var(--soft);font-size:13px}
  <g id="round"><rect x="-8" y="0" width="16" height="60" style="fill:var(--trunk)"/>
   <!-- 冬天落光葉子只剩枝條 -->
   <g fill="none" stroke-linecap="round" style="stroke:var(--trunk);opacity:var(--bare)"><path d="M0 4V-40M0-10L-34-46M0-22L30-62M-18-30L-44-70M14-40L10-86M0-40L-6-92M-34-46L-56-40M30-62L54-50" stroke-width="7"/><path d="M-44-70L-52-88M10-86L22-100M-6-92L-20-104M54-50L66-62M-56-40L-66-54" stroke-width="4"/></g>
-  <g style="opacity:calc(1 - var(--bare))">
+  <g style="opacity:var(--leafy)">
   <circle cx="0" cy="-30" r="58" style="fill:var(--canopyD)"/><circle cx="-28" cy="-12" r="40" style="fill:var(--canopy)"/><circle cx="24" cy="-48" r="44" style="fill:var(--canopy)"/><circle cx="18" cy="-2" r="34" style="fill:var(--canopy)"/>
   <!-- 春天：櫻花的白粉亮點 -->
   <g style="fill:var(--dW);opacity:var(--sp)"><circle cx="-30" cy="-40" r="7"/><circle cx="10" cy="-70" r="6"/><circle cx="34" cy="-24" r="7"/><circle cx="-6" cy="-14" r="6"/><circle cx="-44" cy="-6" r="5"/><circle cx="40" cy="-58" r="5"/><circle cx="-14" cy="-58" r="5"/><circle cx="20" cy="-40" r="4"/><circle cx="-36" cy="-24" r="4"/></g>
@@ -311,6 +311,9 @@ function skyXY(az, alt){
   return { x: 800 + (az-180)/120*800, y: 520 - Math.max(-10, alt)/80*450, front: Math.abs(az-180) < 130 };
 }
 
+/* 季節小物的淡入淡出：兩季交界時讓主角季節更明顯（0~1 → 0~1 的 S 曲線） */
+const sharp = w => (w*w*(3-2*w)).toFixed(3);
+
 function paintScene(s){
   const svg = $('scene'), st = svg.style, amb = s.light.ambientStrength;
   const tint = mix('#ffffff', s.light.ambientSky, .55);
@@ -323,7 +326,7 @@ function paintScene(s){
     far, mid: mix(s.plants.grassLit, far, .5), ground: s.plants.grassLit,
     leaf: s.plants.foliageLit, leafD: mix(s.plants.foliageLit, NIGHT, .28), trunk: lit('#7a4b36'),
     canopy: s.plants.canopyLit, canopyD: mix(s.plants.canopyLit, NIGHT, .22), bare: s.plants.bare.toFixed(3),
-    sp: s.season.mix.spring.toFixed(3), su: s.season.mix.summer.toFixed(3), au: s.season.mix.autumn.toFixed(3), wi: s.season.mix.winter.toFixed(3),
+    sp: sharp(s.season.mix.spring), su: sharp(s.season.mix.summer), au: sharp(s.season.mix.autumn), wi: sharp(s.season.mix.winter), leafy: sharp(1 - s.plants.bare),
     dP: lit('#ff9cc4'), dW: lit('#fff4f8'), dY: lit('#ffd23f'), dL: lit('#c9b6ff'), dO: lit('#f08a3c'), dR: lit('#d9483b'),
     dG: lit('#3f8f4e'), dB: lit('#3a2e3a'), dBr: lit('#7a4a26'),
     bloom: mix(s.plants.bloom, NIGHT, (1-amb)*.7), bloomIn: mix(s.plants.bloom, '#ffcf6b', s.light.windowGlow*.3),

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小木屋四季時鐘｜PinkDuckLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102f37;color:#fff6db;font:16px system-ui,sans-serif;display:grid;min-height:100svh;place-items:center}
+main{width:min(92%,760px);padding:32px 0}header,section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}h1{font-size:clamp(21px,4vw,32px);margin:0}small{color:#bde4cc}
+figure{position:relative;overflow:hidden;border-radius:26px;margin:22px 0;background:linear-gradient(var(--top,#426888),var(--edge,#ffa87d) 71%,#ffda95)}svg{display:block;width:100%}figcaption{position:absolute;top:8%;left:6%;text-shadow:0 2px 8px #1b3949}strong{display:block;font-size:clamp(36px,8vw,72px);font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+input,button{font:inherit;accent-color:#ffcd82;cursor:pointer}input[type=date],button{background:#fff4d4;border:0;color:#183c37;padding:10px 14px;border-radius:20px}button{background:#ffcf79;font-weight:bold}button[aria-pressed=true]{background:#aff0cb}input[type=range]{width:100%;margin:18px 0 0}output{color:#fff1c9}label{display:flex;gap:9px;align-items:center}
+</style>
+<main><header><h1>小木屋・四季時鐘</h1><small>臺北時間　UTC+8</small></header>
+<figure><svg viewBox="0 0 800 390" aria-hidden="true">
+<defs><g id="pine"><path d="M0 0L-29 66H-18L-42 118H42L18 66H29Z"/><path d="M0 100v42" stroke="currentColor" stroke-width="10"/></g></defs>
+<circle cx="571" cy="163" r="64" fill="#ffe2ad" opacity=".28"/><circle cx="571" cy="163" r="44" fill="#fff2c0"/>
+<path d="M0 241L115 175 290 259 434 183 587 259 740 146 800 190V390H0" fill="#4a6973"/>
+<path d="M0 212Q172 190 374 300Q650 197 800 258V390H0" fill="#29535a"/>
+<path d="M0 325Q400 253 800 301V390H0" fill="#1e4947"/>
+<g fill="var(--leaf,#123e3f)" color="#123e3f"><use href="#pine" x="98" y="177"/><use href="#pine" x="175" y="202"/><use href="#pine" x="709" y="152"/><use href="#pine" x="769" y="185"/></g>
+<path d="M399 307V244L452 193H566L623 247V307" fill="#a65e43"/><path d="M380 250L452 181H570L640 250H515L452 204L405 250Z" fill="#492f32"/>
+<path d="M432 307V259H465V307" fill="#553536"/><path d="M522 264h30v24h-30zm45 0h30v24h-30z" fill="#ffdd72"/>
+<path d="M0 294Q305 377 800 276V390H0" fill="#113639"/></svg>
+<figcaption><span id="day"></span><strong id="clock"></strong></figcaption></figure>
+<section><label>日期<input type="date" id="date" required></label><output id="mode"></output><button id="live">跟著現在</button></section>
+<input type="range" min="0" max="1439" id="min" aria-label="一天中的時間"><section><small>午夜</small><small>清晨</small><small>正午</small><small>傍晚</small><small>深夜</small></section>
+</main>
+<script src="clock.js"></script>
+<script>
+const get=id=>document.getElementById(id);
+let live=true;
+function show(){
+ const iso=new Date(Date.now()+28800000).toISOString();
+ if(live){get('date').value=iso.slice(0,10);get('min').value=+iso.slice(11,13)*60+(+iso.slice(14,16))}
+ if(!get('date').value)return;
+ const mins=+get('min').value,hm=[Math.floor(mins/60),mins%60].map(n=>String(n).padStart(2,'0')).join(':');
+ get('clock').textContent=hm;get('min').setAttribute('aria-valuetext',hm);get('day').textContent=get('date').value;
+ get('mode').textContent=live?'即時同步':'指定時間';get('live').setAttribute('aria-pressed',live);
+ const state=window.CabinClock.sample(Date.parse(get('date').value+'T'+hm+':00+08:00'));
+ for(const [key,value] of Object.entries({top:state.skyTop,edge:state.horizon,leaf:state.foliage}))if(value)document.documentElement.style.setProperty('--'+key,value)
+}
+get('date').onchange=get('min').oninput=()=>{live=false;show()};get('live').onclick=()=>{live=true;show()};show();setInterval(()=>{if(live)show()},10000)
+</script></html>
